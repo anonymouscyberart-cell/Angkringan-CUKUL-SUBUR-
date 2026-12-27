@@ -57,4 +57,214 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px
     <div class="box">
       <h3 style="margin:0 0 8px">Scan / Input Kode Menu</h3>
       <video id="vid" playsinline muted style="width:100%;max-height:240px;background:#000;border-radius:8px"></video>
-      <div
+      <div class="row" style="margin-top:8px">
+        <button class="btn ok" onclick="startCam()">Kamera</button>
+        <button class="btn sec" onclick="stopCam()">Stop</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="skuIn" placeholder="Kode (mis. SATE-USUS)" style="flex:1">
+        <button class="btn" onclick="addSku()">+ Masuk</button>
+      </div>
+      <small id="camMsg" style="color:var(--mut)"></small>
+    </div>
+  </section>
+
+  <section id="t-stok" class="hide">
+    <div class="box">
+      <h3 style="margin:0 0 8px">Tambah Menu</h3>
+      <div class="row">
+        <input id="nName" placeholder="Nama" style="flex:1;min-width:120px">
+        <select id="nCat"><option>Sate & Lauk</option><option>Makanan Berat</option><option>Minuman</option></select>
+        <input id="nPrice" type="number" placeholder="Harga" style="width:85px">
+        <input id="nStock" type="number" placeholder="Stok" style="width:65px">
+        <button class="btn ok" onclick="addMenu()">Simpan</button>
+      </div>
+    </div>
+    <div class="box" id="stockList"></div>
+  </section>
+
+  <section id="t-rekap" class="hide">
+    <div class="box">
+      <div class="row"><span>Trx: <b id="rCnt">0</b></span><span>Omzet: <b id="rTot">Rp0</b></span></div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ok sm" onclick="copyWA()">Salin WA</button>
+        <button class="btn acc sm" onclick="printRecap()">Cetak BT</button>
+        <button class="btn sec sm" onclick="resetDay()">Reset</button>
+      </div>
+    </div>
+    <div class="box"><table><thead><tr><th>Jam</th><th>Item</th><th>Bayar</th><th>Total</th></tr></thead><tbody id="rBody"></tbody></table></div>
+  </section>
+
+  <section id="t-printer" class="hide">
+    <div class="box">
+      <h3 style="margin:0 0 8px">Printer Thermal (ESC/POS)</h3>
+      <div class="row">
+        <select id="paper" onchange="saveCfg()"><option value="58">58mm</option><option value="80">80mm</option></select>
+        <label><input type="checkbox" id="autoP" onchange="saveCfg()"> Cetak otomatis</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ok" onclick="connBT()">Hubungkan</button>
+        <button class="btn acc" onclick="testBT()">Tes Cetak</button>
+      </div>
+    </div>
+    <div class="box">
+      <h3 style="margin:0 0 8px">Backup / Restore JSON</h3>
+      <div class="row">
+        <button class="btn" onclick="expJSON()">Unduh</button>
+        <input type="file" accept=".json" onchange="impJSON(event)">
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="bar" onclick="openCart()">
+  <b id="barTxt">0 item • Rp0</b>
+  <button class="btn acc sm">Bayar</button>
+</div>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeCart()">
+  <div class="sheet">
+    <div class="row" style="margin-bottom:8px"><b>Keranjang</b><button class="btn sec sm" onclick="closeCart()">Tutup</button></div>
+    <div id="cartList"></div>
+    <div class="box">
+      <input id="note" placeholder="Catatan pesanan..." style="width:100%;margin-bottom:8px">
+      <div class="row" style="margin-bottom:8px">
+        <select id="pay" onchange="updChange()"><option>Tunai</option><option>QRIS</option></select>
+        <input id="paid" type="number" placeholder="Uang diterima" oninput="updChange()" style="flex:1">
+      </div>
+      <div class="row" style="margin-bottom:8px"><span>Total: <b id="cTot">Rp0</b></span><span>Kembali: <b id="cChg">Rp0</b></span></div>
+      <button class="btn ok" style="width:100%" onclick="payNow()">Selesaikan Transaksi</button>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="on" data-t="kasir" onclick="tab('kasir')">Kasir</button>
+  <button data-t="scan" onclick="tab('scan')">Scan</button>
+  <button data-t="stok" onclick="tab('stok')">Stok</button>
+  <button data-t="rekap" onclick="tab('rekap')">Rekap</button>
+  <button data-t="printer" onclick="tab('printer')">Printer</button>
+</nav>
+
+<script>
+const DEF=[
+  {id:'1',sku:'SATE-USUS',name:'Sate Usus',cat:'Sate & Lauk',price:2000,stock:30,min:8},
+  {id:'2',sku:'SATE-CEKER',name:'Sate Ceker',cat:'Sate & Lauk',price:3000,stock:25,min:6},
+  {id:'3',sku:'TELOR-PUYUH',name:'Telur Puyuh',cat:'Sate & Lauk',price:2500,stock:25,min:6},
+  {id:'4',sku:'TEMPE-BACEM',name:'Tempe Bacem',cat:'Sate & Lauk',price:1000,stock:30,min:8},
+  {id:'5',sku:'TAHU-BACEM',name:'Tahu Bacem',cat:'Sate & Lauk',price:1000,stock:30,min:8},
+  {id:'6',sku:'NASI-BAKAR',name:'Nasi Bakar',cat:'Makanan Berat',price:7000,stock:20,min:5},
+  {id:'7',sku:'ES-TEH',name:'Es Teh',cat:'Minuman',price:3000,stock:40,min:10},
+  {id:'8',sku:'KOPI-HITAM',name:'Kopi Hitam',cat:'Minuman',price:3000,stock:40,min:10}
+];
+const KEY='cukul_subur_pos_v1';
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY)||'null');}catch{db=null;}
+if(!db||!Array.isArray(db.items)||!db.items.length){db={items:DEF,sales:[],cfg:{paper:'58',auto:true}};}
+let cart=[],cat='Semua',promptEvt=null,btChar=null,stream=null,timer=null;
+const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch{}};
+
+function initPWA(){
+  try{
+    const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');
+    x.fillStyle='#FDF8F2';x.fillRect(0,0,192,192);x.strokeStyle='#5C3A21';x.lineWidth=8;
+    x.beginPath();x.arc(96,96,82,0,Math.PI*2);x.stroke();x.fillStyle='#16A34A';
+    x.beginPath();x.ellipse(96,104,20,42,0,0,Math.PI*2);x.fill();
+    const ico=c.toDataURL('image/png');
+    const m={name:'Angkringan CUKUL SUBUR',short_name:'Cukul Subur',start_url:'./',scope:'./',display:'standalone',background_color:'#FDF8F2',theme_color:'#5C3A21',icons:[{src:ico,sizes:'192x192',type:'image/png',purpose:'any maskable'}]};
+    const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));
+    document.head.appendChild(l);
+  }catch{}
+}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvt=e;insBtn.textContent='Install App';});
+function installApp(){
+  if(promptEvt){promptEvt.prompt();promptEvt=null;return;}
+  alert('Jika tombol Install Chrome tidak muncul, buka menu titik tiga (⋮) di Chrome lalu pilih "Tambahkan ke layar utama".');
+}
+
+function tab(t){
+  ['kasir','scan','stok','rekap','printer'].forEach(k=>document.getElementById('t-'+k).classList.toggle('hide',k!==t));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t!=='scan')stopCam();
+  if(t==='stok')drawStock();if(t==='rekap')drawRecap();
+}
+function drawCats(){
+  const list=['Semua',...new Set(db.items.map(i=>i.cat))];
+  cats.innerHTML=list.map(c=>`<button class="chip ${c===cat?'on':''}" onclick="cat='${c}';drawCats();drawMenu()">${c}</button>`).join('');
+}
+function drawMenu(){
+  const s=(q.value||'').toLowerCase();
+  const list=db.items.filter(i=>(cat==='Semua'||i.cat===cat)&&(i.name.toLowerCase().includes(s)||i.sku.toLowerCase().includes(s)));
+  menu.innerHTML=list.map(i=>{
+    const c=cart.find(x=>x.id===i.id);const qty=c?c.qty:0;
+    return `<div class="box"><div class="row"><span class="badge">${i.cat}</span><span class="badge ${i.stock<=i.min?'low':''}">Stok ${i.stock}</span></div>
+    <div style="font-weight:700;margin-top:5px">${i.name}</div><div class="price">${rp(i.price)}</div>
+    <div class="qty"><button onclick="chg('${i.id}',-1)">-</button><b>${qty}</b><button onclick="chg('${i.id}',1)">+</button></div></div>`;
+  }).join('');
+  updBar();
+}
+function chg(id,d){
+  const p=db.items.find(x=>x.id===id);if(!p)return;
+  const idx=cart.findIndex(x=>x.id===id);
+  if(idx<0&&d>0){if(p.stock<1)return alert('Stok habis');cart.push({id:p.id,name:p.name,price:p.price,qty:1});}
+  else if(idx>=0){const n=cart[idx].qty+d;if(d>0&&n>p.stock)return alert('Melebihi stok');if(n<1)cart.splice(idx,1);else cart[idx].qty=n;}
+  drawMenu();drawCart();
+}
+function updBar(){
+  const cnt=cart.reduce((a,b)=>a+b.qty,0),tot=cart.reduce((a,b)=>a+b.qty*b.price,0);
+  barTxt.textContent=`${cnt} item • ${rp(tot)}`;cTot.textContent=rp(tot);updChange();
+}
+function openCart(){drawCart();modal.classList.add('open');}
+function closeCart(){modal.classList.remove('open');}
+function drawCart(){
+  cartList.innerHTML=cart.length?cart.map(x=>`<div class="box"><div class="row"><b>${x.name}</b><button class="btn sec sm" onclick="editP('${x.id}')">Edit ${rp(x.price)}</button></div>
+  <div class="row" style="margin-top:6px"><div class="qty"><button onclick="chg('${x.id}',-1)">-</button><b>${x.qty}</b><button onclick="chg('${x.id}',1)">+</button></div><b>${rp(x.qty*x.price)}</b></div></div>`).join(''):'<p>Kosong.</p>';
+  updBar();
+}
+function editP(id){const x=cart.find(i=>i.id===id);const v=prompt('Harga baru:',x.price);if(v!==null&&!isNaN(+v)){x.price=+v;drawCart();}}
+function updChange(){const tot=cart.reduce((a,b)=>a+b.qty*b.price,0);const m=pay.value;const pd=+paid.value||0;cChg.textContent=rp(m==='QRIS'?0:Math.max(0,pd-tot));}
+async function payNow(){
+  if(!cart.length)return alert('Keranjang kosong');
+  const tot=cart.reduce((a,b)=>a+b.qty*b.price,0),m=pay.value,pd=m==='QRIS'?tot:(+paid.value||tot);
+  if(m==='Tunai'&&pd<tot)return alert('Uang kurang');
+  cart.forEach(x=>{const p=db.items.find(i=>i.id===x.id);if(p)p.stock=Math.max(0,p.stock-x.qty);});
+  const tx={id:'TRX-'+Date.now().toString().slice(-5),time:new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}),date:new Date().toISOString().slice(0,10),items:[...cart],note:note.value.trim(),pay:m,total:tot};
+  db.sales.unshift(tx);save();
+  if(db.cfg.auto&&btChar)await sendBT('ANGKRINGAN CUKUL SUBUR\n'+tx.id+' '+tx.time+'\n'+tx.items.map(i=>i.name+' x'+i.qty+'='+rp(i.qty*i.price)).join('\n')+'\nTOTAL:'+rp(tot)+' ('+m+')\n\n\n');
+  cart=[];note.value='';paid.value='';closeCart();drawMenu();alert('Tersimpan: '+tx.id);
+}
+function addMenu(){
+  const name=nName.value.trim(),price=+nPrice.value||0,stock=+nStock.value||0;
+  if(!name||price<=0)return alert('Lengkapi nama & harga');
+  db.items.push({id:String(Date.now()),sku:name.toUpperCase().replace(/[^A-Z0-9]+/g,'-'),name,cat:nCat.value,price,stock,min:5});
+  save();nName.value=nPrice.value=nStock.value='';drawCats();drawMenu();drawStock();
+}
+function drawStock(){
+  stockList.innerHTML=db.items.map(i=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--bdr)"><div><b>${i.name}</b> <span class="badge ${i.stock<=i.min?'low':''}">Stok ${i.stock}</span></div>
+  <div class="qty"><button onclick="adj('${i.id}',-5)">-5</button><button onclick="adj('${i.id}',5)">+5</button></div></div>`).join('');
+}
+function adj(id,d){const p=db.items.find(x=>x.id===id);if(p){p.stock=Math.max(0,p.stock+d);save();drawStock();drawMenu();}}
+function todaySales(){const d=new Date().toISOString().slice(0,10);return db.sales.filter(s=>s.date===d);}
+function drawRecap(){
+  const l=todaySales();rCnt.textContent=l.length;rTot.textContent=rp(l.reduce((a,b)=>a+b.total,0));
+  rBody.innerHTML=l.map(s=>`<tr><td>${s.time}</td><td>${s.items.map(i=>i.name+' x'+i.qty).join(', ')}</td><td>${s.pay}</td><td>${rp(s.total)}</td></tr>`).join('');
+}
+function copyWA(){const l=todaySales();navigator.clipboard?.writeText('Rekap CUKUL SUBUR ('+new Date().toISOString().slice(0,10)+')\nTrx: '+l.length+'\nOmzet: '+rp(l.reduce((a,b)=>a+b.total,0)));alert('Disalin');}
+function resetDay(){if(!confirm('Reset rekap hari ini?'))return;const d=new Date().toISOString().slice(0,10);db.sales=db.sales.filter(s=>s.date!==d);save();drawRecap();}
+async function startCam(){try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});vid.srcObject=stream;await vid.play();camMsg.textContent='Kamera aktif';if('BarcodeDetector'in window){const det=new BarcodeDetector();timer=setInterval(async()=>{try{const r=await det.detect(vid);if(r.length){skuIn.value=r[0].rawValue;addSku();}}catch{}},700);}}catch(e){camMsg.textContent=e.message;}}
+function stopCam(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());}
+function addSku(){const k=skuIn.value.trim().toUpperCase();const p=db.items.find(i=>i.sku===k||i.name.toUpperCase()===k);if(!p)return alert('Tidak ketemu');chg(p.id,1);alert('+ '+p.name);}
+function saveCfg(){db.cfg={paper:paper.value,auto:autoP.checked};save();}
+async function connBT(){if(!navigator.bluetooth)return alert('Web Bluetooth tidak didukung');try{const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['000018f0-0000-1000-8000-00805f9b34fb']});const srv=await dev.gatt.connect();for(const s of await srv.getPrimaryServices()){const c=(await s.getCharacteristics()).find(x=>x.properties.write||x.properties.writeWithoutResponse);if(c){btChar=c;break;}}btLbl.textContent='BT: '+dev.name;}catch(e){alert(e.message);}}
+async function sendBT(txt){if(!btChar)return;const b=new TextEncoder().encode('\x1B\x40'+txt);for(let i=0;i<b.length;i+=180){const p=b.slice(i,i+180);btChar.properties.writeWithoutResponse?await btChar.writeValueWithoutResponse(p):await btChar.writeValue(p);}}
+async function testBT(){if(!btChar)return alert('Hubungkan BT dulu');await sendBT('TES CUKUL SUBUR\n\n\n');}
+async function printRecap(){if(!btChar)return alert('Hubungkan BT dulu');const l=todaySales();await sendBT('REKAP\nTrx:'+l.length+'\nOmzet:'+rp(l.reduce((a,b)=>a+b.total,0))+'\n\n\n');}
+function expJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='backup-cukul-subur.json';a.click();}
+function impJSON(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);save();drawCats();drawMenu();alert('Pulih');}catch{alert('JSON salah');}};r.readAsText(f);}
+
+paper.value=(db.cfg&&db.cfg.paper)||'58';autoP.checked=!(db.cfg&&db.cfg.auto===false);
+initPWA();drawCats();drawMenu();
+</script>
+</body>
+</html>
