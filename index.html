@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#5C3A21">
+<title>Angkringan CUKUL SUBUR</title>
+<style>
+:root{--bg:#FDF8F2;--card:#fff;--pri:#5C3A21;--acc:#D97706;--ok:#16A34A;--err:#DC2626;--txt:#2A1A10;--mut:#7C6655;--bdr:#E8D9C8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:136px}
+header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{margin:0;font-size:15px}header small{font-size:11px;opacity:.85}
+.btn{border:0;border-radius:9px;padding:8px 11px;font-weight:700;font-size:12px;cursor:pointer;background:var(--pri);color:#fff}
+.btn.acc{background:var(--acc)}.btn.ok{background:var(--ok)}.btn.sec{background:#EFE4D6;color:var(--txt)}.btn.sm{padding:5px 8px;font-size:11px}
+.wrap{max-width:720px;margin:0 auto;padding:10px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.cats{display:flex;gap:6px;overflow:auto;padding:8px 0}
+.chip{border:1px solid var(--bdr);background:#fff;color:var(--txt);padding:6px 11px;border-radius:99px;font-size:12px;white-space:nowrap}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:10px;margin-bottom:9px}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:#F4E9DC;color:var(--pri)}
+.badge.low{background:#FEE2E2;color:var(--err)}
+.price{color:var(--acc);font-weight:800;margin:4px 0 8px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--bdr);background:#FAF3EA;font-weight:700}
+input,select{border:1px solid var(--bdr);border-radius:8px;padding:8px;font-size:13px;background:#fff}
+.bar{position:fixed;left:0;right:0;bottom:54px;background:#2A1A10;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:8}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+.modal.open{display:flex}
+.sheet{width:100%;max-height:85vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:12px}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bdr);display:grid;grid-template-columns:repeat(5,1fr);z-index:15}
+nav button{border:0;background:none;padding:9px 2px;font-size:11px;color:var(--mut)}
+nav button.on{color:var(--pri);font-weight:800;background:#FDF3E7}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--bdr);padding:6px 4px;text-align:left}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Angkringan CUKUL SUBUR</h1><small id="btLbl">BT: Belum</small></div>
+  <div class="row">
+    <button class="btn acc sm" id="insBtn" onclick="installApp()">Install</button>
+    <button class="btn sec sm" onclick="tab('printer')">BT</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <section id="t-kasir">
+    <input id="q" placeholder="Cari menu..." oninput="drawMenu()" style="width:100%;margin-bottom:4px">
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="menu"></div>
+  </section>
+
+  <section id="t-scan" class="hide">
+    <div class="box">
+      <h3 style="margin:0 0 8px">Scan / Input Kode Menu</h3>
+      <video id="vid" playsinline muted style="width:100%;max-height:240px;background:#000;border-radius:8px"></video>
+      <div
