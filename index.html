@@ -4,12 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#5C3A21">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cukul Subur">
 <title>Angkringan CUKUL SUBUR</title>
+<link id="favIcon" rel="icon" href="./icon.png">
+<link id="appleIcon" rel="apple-touch-icon" href="./icon.png">
+<link id="pwaManifest" rel="manifest" href="./manifest.webmanifest">
 <style>
 :root{--bg:#FDF8F2;--card:#fff;--pri:#5C3A21;--acc:#D97706;--ok:#16A34A;--err:#DC2626;--txt:#2A1A10;--mut:#7C6655;--bdr:#E8D9C8}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:142px}
 header{position:sticky;top:0;z-index:9;background:var(--pri);color:#fff;padding:10px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{display:flex;align-items:center;gap:9px}
+.brand img{width:38px;height:38px;border-radius:10px;object-fit:cover;background:#FDF8F2;border:1px solid rgba(255,255,255,.35)}
 header h1{margin:0;font-size:15px}header small{font-size:11px;opacity:.85}
 .btn{border:0;border-radius:9px;padding:8px 11px;font-weight:700;font-size:12px;cursor:pointer;background:var(--pri);color:#fff}
 .btn.acc{background:var(--acc)}.btn.ok{background:var(--ok)}.btn.err{background:var(--err)}.btn.sec{background:#EFE4D6;color:var(--txt)}.btn.sm{padding:5px 8px;font-size:11px}
@@ -28,21 +35,26 @@ header h1{margin:0;font-size:15px}header small{font-size:11px;opacity:.85}
 .qty button{width:30px;height:30px;border-radius:8px;border:1px solid var(--bdr);background:#FAF3EA;font-weight:700}
 input,select,textarea{border:1px solid var(--bdr);border-radius:8px;padding:8px;font-size:13px;background:#fff;font-family:inherit}
 .bar{position:fixed;left:0;right:0;bottom:54px;background:#2A1A10;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;z-index:8}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:20}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:20}
 .modal.open{display:flex}
-.sheet{width:100%;max-height:88vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:12px}
+.sheet{width:100%;max-height:90vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:12px}
 nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--bdr);display:grid;grid-template-columns:repeat(5,1fr);z-index:15}
 nav button{border:0;background:none;padding:9px 2px;font-size:11px;color:var(--mut)}
 nav button.on{color:var(--pri);font-weight:800;background:#FDF3E7}
 table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px solid var(--bdr);padding:6px 4px;text-align:left;vertical-align:top}
 .receipt{background:#FFFDF9;border:1px dashed var(--mut);border-radius:8px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:12px;white-space:pre-wrap;line-height:1.35}
 .stock-row{padding:8px 0;border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.qris-card{text-align:center;background:#fff;border:1px solid var(--bdr);border-radius:12px;padding:12px}
+.qris-card img{width:100%;max-width:340px;height:auto;border-radius:10px;border:1px solid var(--bdr);display:block;margin:8px auto}
 .hide{display:none!important}
 </style>
 </head>
 <body>
 <header>
-  <div><h1 id="hdrTitle">Angkringan CUKUL SUBUR</h1><small id="btLbl">BT: Belum</small></div>
+  <div class="brand">
+    <img id="hdrLogo" src="./icon.png" alt="Logo Angkringan CUKUL SUBUR" onerror="this.style.display='none'">
+    <div><h1 id="hdrTitle">Angkringan CUKUL SUBUR</h1><small id="btLbl">BT: Belum</small></div>
+  </div>
   <div class="row">
     <button class="btn acc sm" id="insBtn" onclick="installApp()">Install</button>
     <button class="btn sec sm" onclick="tab('printer')">BT</button>
@@ -128,12 +140,13 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px
       <div class="row">
         <select id="paper" onchange="saveCfg()"><option value="58">58mm (32 kol)</option><option value="80">80mm (48 kol)</option></select>
         <select id="feed" onchange="saveCfg()"><option value="2">Feed 2 baris</option><option value="3">Feed 3 baris</option><option value="5">Feed 5 baris</option></select>
-        <label><input type="checkbox" id="autoP" onchange="saveCfg()"> Cetak otomatis</label>
+        <label><input type="checkbox" id="autoP" onchange="saveCfg()"> Cetak otomatis (hanya saat Bayar & Cetak)</label>
       </div>
       <div class="row" style="margin-top:8px">
         <button class="btn ok" onclick="connBT()">Hubungkan BT</button>
         <button class="btn acc" onclick="testBT()">Tes Cetak</button>
         <button class="btn sec" onclick="openPreview()">Pratinjau Nota</button>
+        <button class="btn" onclick="openQrisModal(0,false)">Lihat QRIS</button>
       </div>
     </div>
 
@@ -144,13 +157,15 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px
         <input id="shopSub" placeholder="Alamat / cabang / kontak" oninput="saveCfg()" style="flex:1;min-width:180px">
       </div>
       <div class="row" style="margin-bottom:8px">
-        <input id="shopFoot" placeholder="Catatan kaki nota (mis. Terima kasih!)" oninput="saveCfg()" style="width:100%">
+        <input id="qrisNmid" placeholder="NMID QRIS" oninput="saveCfg()" style="flex:1;min-width:160px">
+        <input id="shopFoot" placeholder="Catatan kaki nota (mis. Terima kasih!)" oninput="saveCfg()" style="flex:1;min-width:180px">
       </div>
       <div class="row">
         <label><input type="checkbox" id="showSku" onchange="saveCfg()"> Tampilkan SKU</label>
         <label><input type="checkbox" id="showNote" onchange="saveCfg()"> Tampilkan catatan</label>
         <label><input type="checkbox" id="showChg" onchange="saveCfg()"> Tampilkan bayar & kembali</label>
         <label><input type="checkbox" id="showDebt" onchange="saveCfg()"> Tampilkan info kasbon</label>
+        <label><input type="checkbox" id="showQris" onchange="saveCfg()"> Tampilkan info QRIS</label>
       </div>
       <div class="receipt" id="receiptPrev" style="margin-top:10px"></div>
     </div>
@@ -183,6 +198,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px
           <option value="Kasbon">Kasbon (Hutang)</option>
         </select>
         <input id="paid" type="number" placeholder="Uang diterima" oninput="updChange()" style="flex:1">
+        <button class="btn sec sm" id="showQrisBtn" onclick="openQrisFromCart()">Tampil QRIS</button>
       </div>
       <div class="row hide" id="debtBox" style="margin-bottom:8px">
         <input id="custName" placeholder="Nama pengutang (wajib kasbon)" style="flex:1;min-width:150px">
@@ -190,9 +206,26 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{border-bottom:1px
       </div>
       <div class="row" style="margin-bottom:8px"><span>Total: <b id="cTot">Rp0</b></span><span>Kembali: <b id="cChg">Rp0</b></span></div>
       <div class="row">
-        <button class="btn ok" style="flex:1" onclick="payNow(false)">Selesaikan Transaksi</button>
-        <button class="btn acc" style="flex:1" onclick="payNow(true)">Bayar & Cetak Nota</button>
+        <button class="btn ok" style="flex:1" id="finishBtn" onclick="handleFinish(false)">Selesaikan Transaksi</button>
+        <button class="btn acc" style="flex:1" id="finishPrintBtn" onclick="handleFinish(true)">Bayar & Cetak Nota</button>
       </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="qrisModal" onclick="if(event.target===this)closeQrisModal()">
+  <div class="sheet">
+    <div class="row" style="margin-bottom:8px"><b>Pembayaran QRIS</b><button class="btn sec sm" onclick="closeQrisModal()">Tutup</button></div>
+    <div class="qris-card">
+      <div style="font-weight:800">Angkringan CUKUL SUB...</div>
+      <div style="font-size:12px;color:var(--mut)" id="qrisMeta">NMID : ID1026674928324 • A01</div>
+      <div style="font-size:18px;font-weight:900;color:var(--acc);margin-top:6px" id="qrisAmt">Rp0</div>
+      <img id="qrisImg" src="./qris.png" alt="QRIS Angkringan CUKUL SUBUR" onerror="this.alt='File qris.png belum ada di root GitHub Pages'">
+      <small style="color:var(--mut)">Pastikan nominal & mutasi masuk di aplikasi merchant sebelum konfirmasi.</small>
+    </div>
+    <div class="row" id="qrisActions" style="margin-top:10px">
+      <button class="btn ok" style="flex:1" onclick="confirmQris(false)">Sudah Bayar (Catat)</button>
+      <button class="btn acc" style="flex:1" onclick="confirmQris(true)">Sudah Bayar & Cetak</button>
     </div>
   </div>
 </div>
@@ -226,30 +259,18 @@ const DEF=[
   {id:'7',sku:'ES-TEH',name:'Es Teh',cat:'Minuman',price:3000,stock:40,min:10},
   {id:'8',sku:'KOPI-HITAM',name:'Kopi Hitam',cat:'Minuman',price:3000,stock:40,min:10}
 ];
-const DEF_CFG={paper:'58',feed:3,auto:true,shopName:'ANGKRINGAN CUKUL SUBUR',shopSub:'Desa Sukra, Indramayu',shopFoot:'Terima kasih sudah mampir!',showSku:false,showNote:true,showChg:true,showDebt:true};
-const KEY='cukul_subur_pos_v3';
+const DEF_CFG={paper:'58',feed:3,auto:true,shopName:'ANGKRINGAN CUKUL SUBUR',shopSub:'Desa Sukra, Indramayu',qrisNmid:'ID1026674928324',shopFoot:'Terima kasih sudah mampir!',showSku:false,showNote:true,showChg:true,showDebt:true,showQris:true};
+const KEY='cukul_subur_pos_v5';
 let db;
-try{db=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('cukul_subur_pos_v2')||localStorage.getItem('cukul_subur_pos_v1')||'null');}catch{db=null;}
+try{db=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem('cukul_subur_pos_v4')||localStorage.getItem('cukul_subur_pos_v3')||localStorage.getItem('cukul_subur_pos_v2')||localStorage.getItem('cukul_subur_pos_v1')||'null');}catch{db=null;}
 if(!db||!Array.isArray(db.items)||!db.items.length){db={items:DEF,sales:[],cfg:{...DEF_CFG}};}
 db.cfg={...DEF_CFG,...(db.cfg||{})};
-let cart=[],cat='Semua',promptEvt=null,btChar=null,stream=null,timer=null;
+let cart=[],cat='Semua',promptEvt=null,btChar=null,stream=null,timer=null,pendingQrisPrint=false;
 const rp=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
 const todayStr=()=>new Date().toISOString().slice(0,10);
 const esc=s=>String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));}catch{}};
 
-function initPWA(){
-  try{
-    const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d');
-    x.fillStyle='#FDF8F2';x.fillRect(0,0,192,192);x.strokeStyle='#5C3A21';x.lineWidth=8;
-    x.beginPath();x.arc(96,96,82,0,Math.PI*2);x.stroke();x.fillStyle='#16A34A';
-    x.beginPath();x.ellipse(96,104,20,42,0,0,Math.PI*2);x.fill();
-    const ico=c.toDataURL('image/png');
-    const m={name:db.cfg.shopName||'Angkringan CUKUL SUBUR',short_name:'Cukul Subur',start_url:'./',scope:'./',display:'standalone',background_color:'#FDF8F2',theme_color:'#5C3A21',icons:[{src:ico,sizes:'192x192',type:'image/png',purpose:'any maskable'}]};
-    const l=document.createElement('link');l.rel='manifest';l.href='data:application/manifest+json;charset=utf-8,'+encodeURIComponent(JSON.stringify(m));
-    document.head.appendChild(l);
-  }catch{}
-}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEvt=e;insBtn.textContent='Install App';});
 function installApp(){
   if(promptEvt){promptEvt.prompt();promptEvt=null;return;}
@@ -293,10 +314,15 @@ function updBar(){
 function openCart(){drawCart();toggleDebtFields();modal.classList.add('open');}
 function closeCart(){modal.classList.remove('open');}
 function toggleDebtFields(){
-  const isDebt=pay.value==='Kasbon';
+  const m=pay.value;
+  const isDebt=m==='Kasbon';
+  const isQris=m==='QRIS';
   debtBox.classList.toggle('hide',!isDebt);
-  paid.disabled=isDebt;
-  if(isDebt)paid.value='';
+  paid.disabled=isDebt||isQris;
+  if(isDebt||isQris)paid.value='';
+  showQrisBtn.classList.toggle('hide',!isQris);
+  finishBtn.textContent=isQris?'Tampil QRIS & Catat':'Selesaikan Transaksi';
+  finishPrintBtn.textContent=isQris?'QRIS & Cetak Nota':'Bayar & Cetak Nota';
   updChange();
 }
 function drawCart(){
@@ -306,6 +332,34 @@ function drawCart(){
 }
 function editP(id){const x=cart.find(i=>i.id===id);const v=prompt('Harga baru:',x.price);if(v!==null&&!isNaN(+v)&&+v>=0){x.price=+v;drawCart();}}
 function updChange(){const tot=cart.reduce((a,b)=>a+b.qty*b.price,0);const m=pay.value;const pd=+paid.value||0;cChg.textContent=rp(m==='Tunai'?Math.max(0,pd-tot):0);}
+
+function openQrisModal(amount,canConfirm){
+  qrisMeta.textContent='NMID : '+(db.cfg.qrisNmid||'ID1026674928324')+' • A01';
+  qrisAmt.textContent=rp(amount);
+  qrisActions.classList.toggle('hide',!canConfirm);
+  qrisModal.classList.add('open');
+}
+function closeQrisModal(){qrisModal.classList.remove('open');}
+function openQrisFromCart(){
+  const tot=cart.reduce((a,b)=>a+b.qty*b.price,0);
+  if(!tot)return alert('Keranjang kosong');
+  openQrisModal(tot,false);
+}
+async function handleFinish(printNow){
+  if(!cart.length)return alert('Keranjang kosong');
+  if(pay.value==='QRIS'){
+    const tot=cart.reduce((a,b)=>a+b.qty*b.price,0);
+    pendingQrisPrint=!!printNow;
+    openQrisModal(tot,true);
+    return;
+  }
+  await payNow(printNow);
+}
+async function confirmQris(printNow){
+  closeQrisModal();
+  await payNow(printNow||pendingQrisPrint);
+  pendingQrisPrint=false;
+}
 
 function buildReceiptText(tx,isSettlement=false){
   const cols=db.cfg.paper==='80'?48:32;
@@ -318,6 +372,9 @@ function buildReceiptText(tx,isSettlement=false){
   out.push(dash);
   out.push(lr(tx.id, tx.time));
   out.push(lr('Bayar: '+tx.pay, tx.date));
+  if(db.cfg.showQris&&tx.pay==='QRIS'){
+    out.push('NMID: '+(db.cfg.qrisNmid||'ID1026674928324'));
+  }
   if(db.cfg.showDebt&&tx.pay==='Kasbon'){
     out.push('Pelanggan: '+(tx.customer||'-'));
     out.push(lr('Status', tx.paidOff?'LUNAS':'BELUM LUNAS'));
@@ -331,7 +388,7 @@ function buildReceiptText(tx,isSettlement=false){
   }
   out.push(dash);
   out.push(lr('TOTAL', rp(tx.total)));
-  if(db.cfg.showChg&&tx.pay!=='Kasbon'){
+  if(db.cfg.showChg&&tx.pay==='Tunai'){
     out.push(lr('Diterima', rp(tx.paid??tx.total)));
     out.push(lr('Kembali', rp(tx.change??0)));
   }
@@ -342,7 +399,7 @@ function buildReceiptText(tx,isSettlement=false){
   return out.join('\n');
 }
 
-async function payNow(forcePrint){
+async function payNow(printNow){
   if(!cart.length)return alert('Keranjang kosong');
   const tot=cart.reduce((a,b)=>a+b.qty*b.price,0);
   const m=pay.value;
@@ -368,19 +425,18 @@ async function payNow(forcePrint){
     change:m==='Tunai'?Math.max(0,pd-tot):0
   };
   db.sales.unshift(tx);save();
-  const shouldPrint=forcePrint||!!db.cfg.auto;
   const receipt=buildReceiptText(tx);
   cart=[];note.value='';paid.value='';custName.value='';dueDate.value='';closeCart();drawMenu();
-  if(shouldPrint){
-    if(btChar){
-      await sendBT(receipt+'\n'.repeat(Number(db.cfg.feed||3)));
-      alert('Tersimpan & tercetak: '+tx.id);
-    }else{
-      modalReceipt.textContent=receipt;prevModal.classList.add('open');
-      alert('Tersimpan: '+tx.id+'. Hubungkan BT untuk cetak langsung.');
-    }
+  if(!printNow){
+    alert('Nota tercatat di Rekap: '+tx.id+' (tidak dicetak ke printer)');
+    return;
+  }
+  if(btChar){
+    await sendBT(receipt+'\n'.repeat(Number(db.cfg.feed||3)));
+    alert('Tersimpan & tercetak: '+tx.id);
   }else{
-    alert('Tersimpan: '+tx.id);
+    modalReceipt.textContent=receipt;prevModal.classList.add('open');
+    alert('Tersimpan: '+tx.id+'. Hubungkan BT untuk cetak langsung.');
   }
 }
 
@@ -460,9 +516,25 @@ function drawRecap(){
       <td>${esc(s.items.map(i=>i.name+' x'+i.qty).join(', '))}${s.dueDate?'<br><small>Tempo: '+esc(s.dueDate)+'</small>':''}</td>
       <td>${st}</td>
       <td>${rp(s.total)}</td>
-      <td class="row"><button class="btn sec sm" onclick="printTx('${s.id}')">Nota</button>${settleBtn}</td>
+      <td class="row">
+        <button class="btn sec sm" onclick="printTx('${s.id}')">Nota</button>
+        ${settleBtn}
+        <button class="btn err sm" onclick="deleteTx('${s.id}')">Hapus</button>
+      </td>
     </tr>`;
   }).join('');
+}
+function deleteTx(id){
+  const tx=db.sales.find(s=>s.id===id);if(!tx)return;
+  if(!confirm(`Hapus nota ${tx.id} (${rp(tx.total)}) dari Rekap?`))return;
+  if(confirm('Kembalikan stok item dari nota ini ke menu?')){
+    for(const it of tx.items||[]){
+      const p=db.items.find(m=>m.id===it.id||m.name===it.name);
+      if(p)p.stock+=Number(it.qty||0);
+    }
+  }
+  db.sales=db.sales.filter(s=>s.id!==id);
+  save();drawMenu();drawStock();drawRecap();
 }
 async function settleDebt(id){
   const tx=db.sales.find(s=>s.id===id);if(!tx)return;
@@ -498,15 +570,15 @@ function addSku(){const k=skuIn.value.trim().toUpperCase();const p=db.items.find
 
 function syncCfgUI(){
   paper.value=db.cfg.paper||'58';feed.value=String(db.cfg.feed??3);autoP.checked=!!db.cfg.auto;
-  shopName.value=db.cfg.shopName||'';shopSub.value=db.cfg.shopSub||'';shopFoot.value=db.cfg.shopFoot||'';
-  showSku.checked=!!db.cfg.showSku;showNote.checked=!!db.cfg.showNote;showChg.checked=!!db.cfg.showChg;showDebt.checked=!!db.cfg.showDebt;
+  shopName.value=db.cfg.shopName||'';shopSub.value=db.cfg.shopSub||'';qrisNmid.value=db.cfg.qrisNmid||'ID1026674928324';shopFoot.value=db.cfg.shopFoot||'';
+  showSku.checked=!!db.cfg.showSku;showNote.checked=!!db.cfg.showNote;showChg.checked=!!db.cfg.showChg;showDebt.checked=!!db.cfg.showDebt;showQris.checked=!!db.cfg.showQris;
   hdrTitle.textContent=db.cfg.shopName||'Angkringan CUKUL SUBUR';
 }
 function saveCfg(){
-  db.cfg={paper:paper.value,feed:+feed.value||3,auto:autoP.checked,shopName:shopName.value.trim()||'Angkringan CUKUL SUBUR',shopSub:shopSub.value.trim(),shopFoot:shopFoot.value.trim(),showSku:showSku.checked,showNote:showNote.checked,showChg:showChg.checked,showDebt:showDebt.checked};
+  db.cfg={paper:paper.value,feed:+feed.value||3,auto:autoP.checked,shopName:shopName.value.trim()||'Angkringan CUKUL SUBUR',shopSub:shopSub.value.trim(),qrisNmid:qrisNmid.value.trim()||'ID1026674928324',shopFoot:shopFoot.value.trim(),showSku:showSku.checked,showNote:showNote.checked,showChg:showChg.checked,showDebt:showDebt.checked,showQris:showQris.checked};
   hdrTitle.textContent=db.cfg.shopName;save();renderReceiptPreview();
 }
-function sampleTx(){return{id:'TRX-0012',time:'19:45',date:todayStr(),pay:'Kasbon',customer:'Budi',dueDate:todayStr(),paidOff:false,note:'Kurang manis',total:15000,paid:0,change:0,items:[{sku:'SATE-USUS',name:'Sate Usus',qty:3,price:2000},{sku:'ES-TEH',name:'Es Teh',qty:3,price:3000}]};}
+function sampleTx(){return{id:'TRX-0012',time:'19:45',date:todayStr(),pay:'QRIS',customer:'',dueDate:'',paidOff:true,note:'Kurang manis',total:15000,paid:0,change:0,items:[{sku:'SATE-USUS',name:'Sate Usus',qty:3,price:2000},{sku:'ES-TEH',name:'Es Teh',qty:3,price:3000}]};}
 function renderReceiptPreview(){receiptPrev.textContent=buildReceiptText(sampleTx());}
 function openPreview(){modalReceipt.textContent=buildReceiptText(db.sales[0]||sampleTx());prevModal.classList.add('open');}
 function closePreview(){prevModal.classList.remove('open');}
@@ -520,7 +592,7 @@ async function printRecap(){if(!btChar)return alert('Hubungkan BT dulu');const l
 function expJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download='backup-cukul-subur.json';a.click();}
 function impJSON(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);db.cfg={...DEF_CFG,...(db.cfg||{})};save();syncCfgUI();drawCats();drawMenu();drawStock();drawRecap();alert('Pulih');}catch{alert('JSON salah');}};r.readAsText(f);}
 
-initFilterDates();syncCfgUI();initPWA();drawCats();drawMenu();renderReceiptPreview();
+initFilterDates();syncCfgUI();drawCats();drawMenu();renderReceiptPreview();
 </script>
 </body>
 </html>
